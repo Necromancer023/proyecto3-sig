@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa del cantón de San José</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  html, body { height: 100%; margin: 0; font-family: Arial, Helvetica, sans-serif; }
+  #mapa { height: 100%; background: #f6f3ea; }
+  .leyenda { background: rgba(255,255,255,.93); padding: 8px 10px; border-radius: 6px; box-shadow: 0 1px 5px rgba(0,0,0,.35); font-size: 12px; line-height: 1.5; max-height: 70vh; overflow-y: auto; }
+  .leyenda h4 { margin: 0 0 4px; font-size: 13px; }
+  .leyenda .fila { display: flex; align-items: center; gap: 6px; }
+  .leyenda img { width: 16px; height: 16px; }
+  .leyenda .linea { width: 22px; height: 0; border-top: 3px solid; }
+  .leyenda .caja { width: 22px; height: 10px; border: 2px solid; box-sizing: border-box; }
+  .leyenda hr { border: 0; border-top: 1px solid #ddd; margin: 5px 0; }
+  .titulo { background: rgba(255,255,255,.93); padding: 6px 12px; border-radius: 6px; box-shadow: 0 1px 5px rgba(0,0,0,.35); font-weight: bold; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="mapa"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+  // Zona del cantón de San José (sur, oeste, norte, este)
+  var limites = L.latLngBounds([9.89, -84.18], [9.98, -84.04]);
+  var tms = new URLSearchParams(location.search).has('tms');   // ?tms=1 invierte el orden de las filas
+
+  var mapa = L.map('mapa', {
+    center: [9.935, -84.11], zoom: 13,
+    minZoom: 11, maxZoom: 18,
+    maxBounds: limites.pad(0.3), maxBoundsViscosity: 0.8
+  });
+
+  // Solo mosaicos generados con TileMill (sin OpenStreetMap de fondo y sin capas vectoriales)
+  L.tileLayer('tiles/{z}/{x}/{y}.png', {
+    minZoom: 11, maxZoom: 18, maxNativeZoom: 17,
+    bounds: limites, tms: tms, noWrap: true,
+    attribution: 'Mosaicos: TileMill | Datos: © colaboradores de OpenStreetMap, AtlasCR (TEC), hitos geodésicos'
+  }).addTo(mapa);
+
+  L.control.scale({ imperial: false }).addTo(mapa);
+
+  var titulo = L.control({ position: 'topright' });
+  titulo.onAdd = function () {
+    var d = L.DomUtil.create('div', 'titulo');
+    d.textContent = 'Cantón de San José, Costa Rica';
+    return d;
+  };
+  titulo.addTo(mapa);
+
+  var leyenda = L.control({ position: 'bottomleft' });
+  leyenda.onAdd = function () {
+    var d = L.DomUtil.create('div', 'leyenda');
+    function ic(f, t) { return '<div class="fila"><img src="symbols/' + f + '.svg" alt="">' + t + '</div>'; }
+    function li(c, t, dash) { return '<div class="fila"><span class="linea" style="border-color:' + c + (dash ? ';border-top-style:dashed' : '') + '"></span>' + t + '</div>'; }
+    function cj(c, t, dash) { return '<div class="fila"><span class="caja" style="border-color:' + c + (dash ? ';border-style:dashed' : '') + '"></span>' + t + '</div>'; }
+    d.innerHTML =
+      '<h4>Leyenda</h4>' +
+      ic('hospital', 'Hospital') + ic('clinica', 'Clínica / consultorio') + ic('escuela', 'Escuela') +
+      ic('gasolinera', 'Gasolinera') + ic('banco', 'Banco') + ic('hotel', 'Hotel / hostal') +
+      '<hr>' +
+      ic('com_comida', 'Comercio: alimentos') + ic('com_ropa', 'Comercio: ropa y calzado') +
+      ic('com_auto', 'Comercio: vehículos') + ic('com_belleza', 'Comercio: belleza') + ic('com_otros', 'Comercio: otros') +
+      '<hr>' +
+      li('#d7301f', 'Ruta nacional / primaria') + li('#f08a2c', 'Calle secundaria') + li('#d9b81c', 'Calle terciaria') +
+      li('#8c8c8c', 'Calle local') + li('#1f78b4', 'Río') + li('#6baed6', 'Quebrada') +
+      '<hr>' +
+      cj('#6a3d9a', 'Distrito', true) + cj('#1b8a4b', 'Parque') + cj('#c7701b', 'Plaza', true) + cj('#7d9a3c', 'Zona verde', true) +
+      li('#b5835a', 'Curva de nivel');
+    L.DomEvent.disableClickPropagation(d);
+    return d;
+  };
+  leyenda.addTo(mapa);
+</script>
+</body>
+</html>
